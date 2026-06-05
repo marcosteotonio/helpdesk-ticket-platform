@@ -1,0 +1,16 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import jwt from 'jsonwebtoken';
+import { z } from 'zod';
+import { product, records } from '../domain';
+const app = express();
+app.use(helmet());
+app.use(cors());
+app.use(express.json());
+app.get('/api/health', (_req, res) => res.json({ status: 'ok', service: product.slug }));
+app.get('/api/tickets', (_req, res) => res.json({ data: records, total: records.length }));
+app.post('/api/auth/demo-token', (req, res) => { const body = z.object({ userId: z.string().default('demo-user'), tenantId: z.string().default('demo-tenant') }).parse(req.body ?? {}); const token = jwt.sign({ sub: body.userId, tenantId: body.tenantId, role: 'admin' }, process.env.JWT_SECRET || 'dev-secret', { expiresIn: '1h' }); res.json({ token }); });
+const port = Number(process.env.PORT || 3333);
+app.listen(port, () => console.log(product.slug + ' API ouvindo na porta ' + port));

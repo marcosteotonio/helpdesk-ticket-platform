@@ -1,0 +1,4 @@
+import { PrismaClient } from '@prisma/client';
+const prisma = new PrismaClient();
+async function main(){ const tenant = await prisma.tenant.upsert({ where:{ id:'demo' }, update:{}, create:{ id:'demo', name:'Helpdesk Ticket Platform Demo' } }); await prisma.user.upsert({ where:{ email:'admin@demo.com' }, update:{}, create:{ email:'admin@demo.com', name:'Admin Demo', tenantId:tenant.id } }); await prisma.domainRecord.createMany({ data:[{"title":"Tickets","status":"Operacional","tenantId":"demo","metadata":{}},{"title":"SLAs","status":"Operacional","tenantId":"demo","metadata":{}},{"title":"Clientes","status":"Operacional","tenantId":"demo","metadata":{}},{"title":"Comentários","status":"Operacional","tenantId":"demo","metadata":{}}], skipDuplicates:true }); }
+main().finally(() => prisma.$disconnect());
